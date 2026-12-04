@@ -1,0 +1,44 @@
+{
+  "name": "webdash",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --experimental-test-module-mocks --import ./tests/alias.mjs --test",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply webdash --local",
+    "db:migrate:remote": "wrangler d1 migrations apply webdash --remote",
+    "db:demo": "node --import ./tests/alias.mjs scripts/seed-demo.mjs && wrangler d1 execute webdash --local --file .wrangler/demo.sql",
+    "db:streets": "node scripts/load-streets.mjs && wrangler d1 execute webdash --local --file .wrangler/streets.sql",
+    "staff:add": "node scripts/add-staff.mjs",
+    "db:reset:local": "node --import ./tests/alias.mjs scripts/reset-demo.mjs && wrangler d1 execute webdash --local --file .wrangler/reset.sql"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.14",
+    "better-auth": "^1.7.25",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.48.0",
+    "next": "^16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.6",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "^4.155.0"
+  }
+}

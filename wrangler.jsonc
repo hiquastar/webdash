@@ -1,0 +1,50 @@
+// @map Cloudflare Worker settings. Read by `npm run deploy` and by Cloudflare when it builds from GitHub.
+// "name" must match the Worker made in the Cloudflare dashboard, or the deploy fails.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": "worker.ts", // wraps .open-next/worker.js and adds the nightly demo reset
+	"name": "webdash",
+	"compatibility_date": "2026-10-28",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	// Public demo: shows the demo login on /login and locks account changes (lib/demo.ts).
+	"vars": { "DEMO": "1" },
+	// Every night at 03:00 UTC the demo data is put back (worker.ts, lib/demoReset.mjs).
+	"triggers": { "crons": ["0 3 * * *"] },
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference service binding, the service name must match the worker name
+			// see https://opennext.js.org/cloudflare/caching
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "webdash"
+		}
+	],
+	"d1_databases": [
+		{
+			// The app's database. Code reads it as env.DB (see lib/db/index.ts).
+			// Make it with: npx wrangler d1 create webdash (then paste its id below).
+			"binding": "DB",
+			"database_name": "webdash",
+			"database_id": "7fb66966-9694-4bb2-a645-30ee14a230ef",
+			// SQL files made by `npm run db:generate`, applied with `npm run db:migrate:local` or `:remote`.
+			"migrations_dir": "drizzle"
+		}
+	],
+	"images": {
+		// Enable image optimization
+		// see https://opennext.js.org/cloudflare/howtos/image
+		"binding": "IMAGES"
+	},
+	// Per visitor (IP) and minute, read by lib/rateLimit.ts. FORM_LIMIT: the two public forms (each sends an
+	// e-mail). LOGIN_LIMIT: sign in and the password reset e-mail. The namespace ids are just unique numbers.
+	"ratelimits": [
+		{ "name": "FORM_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },
+		{ "name": "LOGIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+	]
+}

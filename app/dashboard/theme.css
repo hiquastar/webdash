@@ -1,0 +1,363 @@
+/*
+  @map The dashboard's two looks. Imported by app/dashboard/layout.tsx, so the public site is not affected.
+
+  Light = "Harbor": near-white glass cards (a thin bright rim, a sheen top right), blue buttons, a navy rail.
+  Dark  = "Ink": ink black layers, soft two-way shadows on cards ("Bóng 1"), a pale frost accent.
+  Light always comes from the top right: rims, sheens and shadows all agree.
+
+  Layers, from the back to the front (PC):
+  outer  the window behind everything
+  frame  the box around the menu rail
+  panel  the big rounded box with the sidebar and the page
+  canvas the page itself (inside the panel)
+  surface cards on the page
+  raised  chosen or hovered things
+
+  Which look is used:
+  1. Light by default.
+  2. Dark if the device is in dark mode and nobody picked light.
+  3. Whatever was picked with the sun/moon button or in Inställningar (a cookie, read by the layout).
+
+  Components only use the names (bg-surface, text-fg ...), so a value changed here changes the whole dashboard.
+*/
+
+/* Harbor: near-white glass, blue #004E72 for buttons, navy #092634 for text and the rail, one orange
+   highlight. All text is at least 4.5:1 on every layer. */
+.app {
+  --outer: #e6e9eb;
+  --frame: #edf0f1;
+  --panel: #f3f4f5;
+  --canvas: #f1f3f4;
+  --surface: #fbfbfb;
+  --raised: #deecf4;
+  --edge: #dde2e5;
+  --edge-strong: #c4ccd1;
+  --fg: #092634;
+  --fg-muted: #2d4654;
+  --fg-subtle: #3d5664;
+  --accent: #004e72;
+  --on-accent: #f9f9f9;
+  /* Messages and alerts: a pale tint with text in the matching gem color (all at least 5.4:1). */
+  --success: #0d6e53;
+  --success-soft: #e3f4ec;
+  --warn: #c2410c; /* a vivid burnt orange: the brightest orange that still reads at 4.7:1 on the pale tint */
+  --warn-soft: #fff3e0;
+  --glint: #004e72; /* the glowing revenue line */
+  /* Status tags in light: a solid tile in the tag's own color with a white word (the tile colors live
+     on .gem-* below). The tiles have the same colors as the small dots below, so a filter chip and its
+     tag match (the owner's choice). Bokad and Försenad are both orange: tell them apart by the word. */
+  /* Small dots (calendar, filter chips): brighter than the tag text so the hues tell apart at 8px,
+     still at least 3:1 on a card (the rule for graphics). */
+  --dot-amber: #f08c00;
+  --dot-jade: #0e9468;
+  --dot-lime: #4fae1f;
+  --dot-peach: #e59a2f;
+  /* The count on "Att åtgärda": bright orange like the late dots, a white number (the owner's choice,
+     knowing white on this orange is only 2.5:1). Not redefined in the dark: the same pair there. */
+  --badge-amber: #f08c00;
+  --on-badge: #ffffff;
+  --dot-sapphire: #2563d6;
+  --dot-amethyst: #8b5cf6;
+  --dot-slate: #6b7a88;
+  /* One warm highlight: the + in the phone tab bar, and the spark on the rail's diamond. */
+  --hl: #ff6e42;
+  --on-hl: #092634;
+  /* The menu rail (PC) and the floating tab bar (phone). Dark in both looks. */
+  --rail: #092634;
+  --rail-fg: #f9f9f9;
+  --rail-muted: #8fa6b2;
+  --rail-pill: #17465c;
+  /* Glass: soft light pooled top right of the window, a sheen on each card, a 1px rim brightest on the right. */
+  --glass-backdrop:
+    radial-gradient(60% 55% at 92% 0%, #ffffff 0%, transparent 62%),
+    radial-gradient(55% 60% at 0% 100%, #c9d3d9 0%, transparent 60%);
+  --glass-sheen: radial-gradient(85% 130% at 100% 0%, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 60%);
+  --glass-rim: linear-gradient(100deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0.92));
+  --glass-border: transparent;
+  /* Shadows tinted with the navy, not black, so they look like light through glass. */
+  --card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(9 38 52 / 0.1), 0 22px 44px -26px rgb(9 38 52 / 0.5);
+  --lift: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 24px 60px -30px rgb(9 38 52 / 0.35);
+  color-scheme: light;
+}
+
+/* Ink. Written twice: once for "follow the device", once for "picked dark". Keep both blocks the same. */
+@media (prefers-color-scheme: dark) {
+  .app:not([data-theme="light"]) {
+    --outer: #0c0c0c;
+    --frame: #151515;
+    --panel: #1a1a1a;
+    --canvas: #151515;
+    --surface: #1c1c1c;
+    --raised: #333333;
+    --edge: #2c2c2c;
+    --edge-strong: #3d3d3d;
+    --fg: #f2f2f0;
+    --fg-muted: #acacaa;
+    --fg-subtle: #8e8e8c;
+    --accent: #e2e2c4;
+    --on-accent: #0c0c0c;
+    --success: #8be39f;
+    --success-soft: #16301f;
+    --warn: #f2c35e;
+    --warn-soft: #33290f;
+    --glint: #e2e2c4;
+    --gem-jade: #5fe0b0;
+    --gem-amber: #ffc46b;
+    --gem-sapphire: #8fb8ff;
+    --gem-amethyst: #c3a6ff;
+    --gem-ruby: #ff9aa8;
+    --gem-slate: #b6c4cf;
+    --gem-lime: #aeec8d;
+    --gem-peach: #f7cf92;
+    --dot-amber: #ffc46b;
+    --dot-jade: #5fe0b0;
+    --dot-sapphire: #8fb8ff;
+    --dot-amethyst: #c3a6ff;
+    --dot-slate: #b6c4cf;
+    --dot-lime: #aeec8d;
+    --dot-peach: #f7cf92;
+    /* Tags: a faint tint of the state color as the glass, the glow from inside, a hairline of the same hue. */
+    --tag-base: #1c1c1c;
+    --tag-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --tag-tint: 0.1;
+    --tag-ring: 0.22;
+    --tag-glow: 0.24;
+    --hl: #e2e2c4;
+    --on-hl: #0c0c0c;
+    --rail: #050505;
+    --rail-fg: #f2f2f0;
+    --rail-muted: #7a7a78;
+    --rail-pill: #2a2a2a;
+    /* No glass in the dark: solid cards with "Bóng 1" and their normal edge. */
+    --glass-backdrop: none;
+    --glass-sheen: none;
+    --glass-rim: none;
+    --glass-border: var(--edge);
+    --card-shadow: -8px 8px 14px rgb(0 0 0 / 0.55), 10px -10px 24px rgb(255 255 255 / 0.05);
+    --lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 60px -30px rgb(0 0 0 / 0.8);
+    color-scheme: dark;
+  }
+}
+
+.app[data-theme="dark"] {
+  --outer: #0c0c0c;
+  --frame: #151515;
+  --panel: #1a1a1a;
+  --canvas: #151515;
+  --surface: #1c1c1c;
+  --raised: #333333;
+  --edge: #2c2c2c;
+  --edge-strong: #3d3d3d;
+  --fg: #f2f2f0;
+  --fg-muted: #acacaa;
+  --fg-subtle: #8e8e8c;
+  --accent: #e2e2c4;
+  --on-accent: #0c0c0c;
+  --success: #8be39f;
+  --success-soft: #16301f;
+  --warn: #f2c35e;
+  --warn-soft: #33290f;
+  --glint: #e2e2c4;
+  --gem-jade: #5fe0b0;
+  --gem-amber: #ffc46b;
+  --gem-sapphire: #8fb8ff;
+  --gem-amethyst: #c3a6ff;
+  --gem-ruby: #ff9aa8;
+  --gem-slate: #b6c4cf;
+  --gem-lime: #aeec8d;
+  --gem-peach: #f7cf92;
+  --dot-amber: #ffc46b;
+  --dot-jade: #5fe0b0;
+  --dot-sapphire: #8fb8ff;
+  --dot-amethyst: #c3a6ff;
+  --dot-slate: #b6c4cf;
+  --dot-lime: #aeec8d;
+  --dot-peach: #f7cf92;
+  --tag-base: #1c1c1c;
+  --tag-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --tag-tint: 0.1;
+  --tag-ring: 0.22;
+  --tag-glow: 0.24;
+  --hl: #e2e2c4;
+  --on-hl: #0c0c0c;
+  --rail: #050505;
+  --rail-fg: #f2f2f0;
+  --rail-muted: #7a7a78;
+  --rail-pill: #2a2a2a;
+  --glass-backdrop: none;
+  --glass-sheen: none;
+  --glass-rim: none;
+  --glass-border: var(--edge);
+  --card-shadow: -8px 8px 14px rgb(0 0 0 / 0.55), 10px -10px 24px rgb(255 255 255 / 0.05);
+  --lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+/* iPhone: pulling past the top or bottom (and the status bar strip) shows the page behind the app, html and body.
+   Paint them in the dashboard canvas, not the public site's light blue. Keep these in step with --canvas above:
+   the tokens live on .app, and html/body sit outside it, so they cannot read them. */
+html:has(.app),
+html:has(.app) body {
+  background: #f1f3f4;
+}
+@media (prefers-color-scheme: dark) {
+  html:has(.app:not([data-theme="light"])),
+  html:has(.app:not([data-theme="light"])) body {
+    background: #151515;
+  }
+}
+html:has(.app[data-theme="dark"]),
+html:has(.app[data-theme="dark"]) body {
+  background: #151515;
+}
+
+/* Lighter type, like the design: Tailwind's "bold" and "extrabold" become a bit thinner inside the dashboard. */
+.app {
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+}
+
+/* No scrollbars in the dashboard (the grey bar on a computer is in the way). Everything still scrolls with
+   the wheel, the trackpad, a finger and the keyboard; phones never showed one anyway. The page itself scrolls
+   on <html>, so that one is hidden too, but only while the dashboard is shown (:has), not on the public site. */
+html:has(.app),
+.app,
+.app * {
+  scrollbar-width: none;
+}
+html:has(.app)::-webkit-scrollbar,
+.app::-webkit-scrollbar,
+.app *::-webkit-scrollbar {
+  display: none;
+}
+
+/* The list a <select> opens (Välj kund ...) is drawn by the browser, and on Windows it kept a white background
+   while the text took the dashboard's light colour in Ink: white on white. Its rows get the page's own colours,
+   so the list follows the look in both themes. */
+.app select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+
+/* Every card (border + surface) gets the floating shadow. */
+.app .border.bg-surface {
+  box-shadow: var(--card-shadow);
+}
+
+/* The window behind the panel: light pooled top right (light look only, "none" in the dark).
+   PC only (md, 768px): on a phone there is no frame around the panel, and the pool shows as a grey patch. */
+@media (min-width: 48rem) {
+  .app {
+    background-image: var(--glass-backdrop);
+  }
+}
+
+/* Glass cards (the rounded cards and list rows with a normal edge): a sheen on top of the card's own color,
+   and the border becomes the rim, a masked 1px layer that is brightest on the right.
+   Chosen rows (accent border), sheets and the warn card keep their plain border. */
+.app .rounded-2xl.border.border-edge.bg-surface {
+  border-color: var(--glass-border);
+  background-image: var(--glass-sheen);
+}
+/* The rim needs a positioned card; a sticky card already is one, and "relative" would undo its sticking. */
+.app .rounded-2xl.border.border-edge.bg-surface:not(.sticky) {
+  position: relative;
+}
+.app .rounded-2xl.border.border-edge.bg-surface::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--glass-rim);
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Status tags (.gem): every job and customer state has its own color.
+   Light: a solid tile in that color (--c-tile) with a white word.
+   Dark: "lit from inside": the word glows in its gem color (--c-fg), and a glow of the same hue (--c-rgb)
+   rises from the bottom of the chip. The hue layers live here, not in the theme blocks, because
+   --c-tile and --c-rgb are only known on the tag itself. That is also why the dark rule is written twice
+   (device setting, and the theme cookie), like the theme blocks above. */
+/* No display here: this rule sits outside Tailwind's layers and would beat "hidden" or "sm:inline-flex". */
+.app .gem {
+  border-radius: 10px;
+  padding: 12px; /* 12 + 20px line + 12 = 44px tall */
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.18);
+  background: var(--c-tile);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 14px -8px rgb(9 38 52 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  .app:not([data-theme="light"]) .gem {
+    color: var(--c-fg);
+    text-shadow: 0 0 6px rgb(var(--c-rgb) / 0.42);
+    background:
+      radial-gradient(90% 120% at 50% 110%, rgb(var(--c-rgb) / var(--tag-glow)), transparent 70%),
+      linear-gradient(rgb(var(--c-rgb) / var(--tag-tint)), rgb(var(--c-rgb) / var(--tag-tint))),
+      var(--tag-base);
+    box-shadow: var(--tag-shadow), inset 0 0 0 1px rgb(var(--c-rgb) / var(--tag-ring));
+  }
+}
+.app[data-theme="dark"] .gem {
+  color: var(--c-fg);
+  text-shadow: 0 0 6px rgb(var(--c-rgb) / 0.42);
+  background:
+    radial-gradient(90% 120% at 50% 110%, rgb(var(--c-rgb) / var(--tag-glow)), transparent 70%),
+    linear-gradient(rgb(var(--c-rgb) / var(--tag-tint)), rgb(var(--c-rgb) / var(--tag-tint))),
+    var(--tag-base);
+  box-shadow: var(--tag-shadow), inset 0 0 0 1px rgb(var(--c-rgb) / var(--tag-ring));
+}
+/* One size for every status tag (Jobb, Kunder, Idag, Att åtgärda): 112 x 44 px with 14px text,
+   so tags line up and keep their size when the word changes. 44px is also a good tap height.
+   In the "components" layer, so a Tailwind class can still change it where really needed.
+   text-align centers the word when the tag is a flex item; an inline-flex tag needs justify-center. */
+@layer components {
+  .app .gem {
+    min-width: 7rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+}
+/* The small tag next to a title (Engång or Abonnemang on a job, in the Ny bokning summary). Not a button. */
+.app .gem.gem-sm {
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1rem;
+}
+/* Which color means what: lib/status.ts (jobs, kinds) and KundDetail (customer states). */
+.app .gem-peach { --c-tile: #e59a2f; --c-fg: var(--gem-peach); --c-rgb: 247 207 146; } /* Bokad */
+.app .gem-sapphire { --c-tile: #2563d6; --c-fg: var(--gem-sapphire); --c-rgb: 100 160 255; } /* Pågår, Pausad */
+.app .gem-lime { --c-tile: #4fae1f; --c-fg: var(--gem-lime); --c-rgb: 131 226 80; } /* Klar, Aktiv */
+.app .gem-jade { --c-tile: #0e9468; --c-fg: var(--gem-jade); --c-rgb: 40 200 150; } /* Abonnemang */
+.app .gem-amethyst { --c-tile: #8b5cf6; --c-fg: var(--gem-amethyst); --c-rgb: 170 130 255; } /* Engång */
+.app .gem-amber { --c-tile: #f08c00; --c-fg: var(--gem-amber); --c-rgb: 255 180 60; } /* Försenad, Nästa */
+.app .gem-ruby { --c-tile: #c1121f; --c-fg: var(--gem-ruby); --c-rgb: 255 110 130; } /* Uppsagd */
+.app .gem-slate { --c-tile: #6b7a88; --c-fg: var(--gem-slate); --c-rgb: 150 170 190; } /* Inaktiv, Avbokad */
+
+/* A short fade when the look changes, so it does not flash.
+   Inside Tailwind's "components" layer, so it is weak: .press, .pill and Tailwind's transition and
+   duration classes all win over it. Outside a layer it would beat them and silently drop their motion. */
+@layer components {
+  .app,
+  .app .border.bg-surface {
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      border-color 300ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app,
+    .app .border.bg-surface {
+      transition: none;
+    }
+  }
+}

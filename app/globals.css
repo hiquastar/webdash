@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b3a6e;
+  --color-brand: #2f80d1;
+  --color-sky: #8fd0ff;
+  --color-tint: #cde9ff;
+  --color-mist: #f3f8fd;
+  --color-muted: #465a72;
+  --color-line: #cfdcea;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-num: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
+
+/* Turn the dashboard variables into Tailwind classes: bg-canvas, bg-surface, text-fg, border-edge ...
+   The values themselves (light and dark) live on .app in app/dashboard/theme.css. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+/* Keep autofilled inputs in the theme colors */
+.app input:autofill {
+  box-shadow: 0 0 0 1000px var(--surface) inset;
+  -webkit-text-fill-color: var(--fg);
+  caret-color: var(--fg);
+}
+
+/* ---- Motion: springs for the dashboard ---- */
+/* A soft spring written as a CSS curve: overshoots 4 % and settles, like iOS.
+   Browsers that do not know linear() keep the cubic-bezier line. */
+:root {
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.038, 0.131, 0.253, 0.385, 0.515, 0.635, 0.738, 0.825, 0.893, 0.946, 0.984, 1.01, 1.026, 1.035, 1.038, 1.038, 1.035, 1.03, 1.025, 1.02, 1.015, 1.011, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.999, 1);
+  }
+}
+/* The highlight that slides behind the chosen tab or chip (components/dashboard/Segmented.tsx). */
+.pill {
+  transition:
+    transform 500ms var(--spring),
+    width 500ms var(--spring),
+    height 500ms var(--spring),
+    opacity 150ms;
+}
+/* Press feedback: shrinks a little under the finger, springs back when let go. */
+.press {
+  transition:
+    transform 450ms var(--spring),
+    color 200ms,
+    background-color 200ms,
+    border-color 200ms;
+}
+.press:active {
+  transform: scale(0.95);
+  transition: transform 90ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .press {
+    transition: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}
